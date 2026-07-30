@@ -1,0 +1,2 @@
+# french-anki
+french-anki
