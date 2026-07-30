@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>法语动词复习</title>
+  <style>
+    :root {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-sub: #64748b;
+      
+      --accent-red: #ef4444;
+      --accent-orange: #f97316;
+      --accent-blue: #3b82f6;
+      --accent-green: #10b981;
+
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+      --border-radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-color);
+      color: var(--text-main);
+      margin: 0;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px; /* 进一步收窄宽度，更小巧 */
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* 顶部数据栏 */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .stat-value {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .due-count { color: var(--accent-orange); }
+    .new-count { color: var(--accent-blue); }
+    .mastered-count { color: var(--accent-green); }
+
+    /* 控制项栏 */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button.action-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--card-bg);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px;
+      padding-right: 26px;
+    }
+
+    button.action-btn:hover, select:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    button.btn-notebook {
+      color: var(--accent-red);
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* 主卡片容器 */
+    .card-area {
+      width: 100%;
+      height: 200px; /* 大幅降低卡片高度 */
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      background: var(--card-bg); /* 纯白背景，无滤镜，极致清晰 */
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      padding: 20px;
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+    }
+
+    .tag-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .bg-高频_红色核心 { background: #ef4444; }
+    .bg-常用_蓝色进阶 { background: #3b82f6; }
+    .bg-基础_黑色拓展 { background: #475569; }
+
+    .tts-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .tts-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .word-french {
+      font-size: 1.5rem; /* 字号调小，更清晰低调 */
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .word-english {
+      font-size: 1.1rem;
+      color: var(--accent-green);
+      font-weight: 600;
+      min-height: 1.5rem;
+    }
+
+    .hint-text {
+      position: absolute;
+      bottom: 12px;
+      color: var(--text-sub);
+      font-size: 0.75rem;
+    }
+
+    /* 评分控制栏 */
+    .action-buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    .btn-rating {
+      padding: 8px 4px;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-rating span.interval {
+      font-size: 0.65rem;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+
+    .btn-again { background: #ef4444; }
+    .btn-hard { background: #f97316; }
+    .btn-good { background: #3b82f6; }
+    .btn-easy { background: #10b981; }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty-state {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 30px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state h2 {
+      margin-top: 0;
+      font-size: 1.1rem;
+      color: var(--text-main);
+    }
+
+    /* 生词本弹窗 */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: #ffffff;
+      width: 90%;
+      max-width: 400px;
+      max-height: 70vh;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .close-btn {
+      background: transparent;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-sub);
+    }
+
+    .modal-body {
+      padding: 8px 16px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .mistake-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .mistake-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .mistake-item:last-child {
+      border-bottom: none;
+    }
+
+    .mistake-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mistake-fr {
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .mistake-en {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+    }
+
+    .mistake-badge {
+      font-size: 0.7rem;
+      background: #fef2f2;
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: flex-end;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>法语动词复习</h1>
+  </header>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <span class="stat-label">待复习</span>
+      <span id="due-count" class="stat-value due-count">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">新卡片</span>
+      <span id="new-count" class="stat-value new-count">0</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">已掌握</span>
+      <span id="mastered-count" class="stat-value mastered-count">0</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <select id="tag-filter">
+      <option value="ALL">所有组别</option>
+      <option value="高频_红色核心">高频_红色核心</option>
+      <option value="常用_蓝色进阶">常用_蓝色进阶</option>
+      <option value="基础_黑色拓展">基础_黑色拓展</option>
+    </select>
+    <button class="action-btn btn-notebook" id="open-notebook-btn">生词本 (<span id="notebook-count">0</span>)</button>
+    <button class="action-btn" id="reset-btn">重置</button>
+  </div>
+
+  <div id="card-area" class="card-area">
+    <div class="card" id="flashcard">
+      <span class="tag-badge" id="card-tag">标签</span>
+      <button class="tts-btn" id="tts-btn" title="朗读发音">🔊</button>
+      <div class="word-french" id="card-french">Loading...</div>
+      <div class="word-english hidden" id="card-english">Meaning</div>
+      <div class="hint-text" id="hint-text">点击或按 [Space] 显示释义</div>
+    </div>
+  </div>
+
+  <div id="empty-area" class="empty-state hidden">
+    <h2>今日复习完毕</h2>
+    <p style="color: var(--text-sub); margin: 0; font-size: 0.85rem;">当前选择下已无待复习词条。</p>
+  </div>
+
+  <div class="action-buttons hidden" id="rating-controls">
+    <button class="btn-rating btn-again" data-quality="1">
+      重来 (1)
+      <span class="interval">&lt; 1分钟</span>
+    </button>
+    <button class="btn-rating btn-hard" data-quality="2">
+      困难 (2)
+      <span class="interval" id="int-hard">1天</span>
+    </button>
+    <button class="btn-rating btn-good" data-quality="3">
+      良好 (3)
+      <span class="interval" id="int-good">2天</span>
+    </button>
+    <button class="btn-rating btn-easy" data-quality="4">
+      简单 (4)
+      <span class="interval" id="int-easy">4天</span>
+    </button>
+  </div>
+</div>
+
+<!-- 生词本弹窗 -->
+<div class="modal-overlay" id="notebook-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>生词列表</h2>
+      <button class="close-btn" id="close-modal-btn">&times;</button>
+    </div>
+    <div class="modal-body">
+      <ul class="mistake-list" id="mistake-list-container">
+        <!-- 动态生成列表 -->
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <button class="action-btn" id="close-modal-footer-btn">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const rawData = [
+  ["ÊTRE", "BE", "高频_红色核心"],
+  ["ALLER", "GO", "高频_红色核心"],
+  ["VENIR", "COME", "高频_红色核心"],
+  ["RENTRER", "GO BACK HOME", "高频_红色核心"],
+  ["RETOURNER", "GO BACK", "高频_红色核心"],
+  ["SORTIR", "GO OUT", "高频_红色核心"],
+  ["PARTIR", "LEAVE", "高频_红色核心"],
+  ["RESTER", "STAY", "高频_红色核心"],
+  ["MANGER", "EAT", "高频_红色核心"],
+  ["BOIRE", "DRINK", "高频_红色核心"],
+  ["PRENDRE LE PETIT DÉJEUNER", "HAVE BREAKFAST", "高频_红色核心"],
+  ["DÉJEUNER", "HAVE LUNCH", "高频_红色核心"],
+  ["DÎNER", "HAVE DINNER", "高频_红色核心"],
+  ["CUISINER", "COOK", "高频_红色核心"],
+  ["ACHETER", "BUY", "高频_红色核心"],
+  ["FAIRE", "DO / MAKE", "高频_红色核心"],
+  ["PRENDRE", "TAKE", "高频_红色核心"],
+  ["METTRE", "PUT / PUT ON", "高频_红色核心"],
+  ["ALLER EN VOITURE À", "DRIVE TO", "高频_红色核心"],
+  ["TRAVAILLER", "WORK", "高频_红色核心"],
+  ["ÉTUDIER", "STUDY", "高频_红色核心"],
+  ["APPRENDRE", "LEARN", "高频_红色核心"],
+  ["LIRE", "READ", "高频_红色核心"],
+  ["AIMER", "LIKE / LOVE", "高频_红色核心"],
+  ["HABITER", "LIVE", "高频_红色核心"],
+  ["VOIR", "SEE", "高频_红色核心"],
+  ["DORMIR", "SLEEP", "高频_红色核心"],
+  ["NAGER", "SWIM", "高频_红色核心"],
+  ["JOUER", "PLAY", "高频_红色核心"],
+  ["DANSER", "DANCE", "高频_红色核心"],
+  ["VOYAGER", "TRAVEL", "高频_红色核心"],
+  ["PARTIR EN VOYAGE", "TRAVEL", "高频_红色核心"],
+  ["VISITER", "VISIT A PLACE", "高频_红色核心"],
+  ["RENDRE VISITE / ALLER VOIR", "VISIT SOMEONE", "高频_红色核心"],
+  ["APPELER / TÉLÉPHONER À", "MAKE A CALL", "高频_红色核心"],
+  ["PRENDRE UN VERRE", "HAVE A DRINK", "高频_红色核心"],
+  ["FAIRE LES DEVOIRS", "DO HOMEWORK", "高频_红色核心"],
+  ["FAIRE LES MAGASINS", "DO SOME SHOPPING", "高频_红色核心"],
+  ["FAIRE DU SPORT", "DO SOME SPORT", "高频_红色核心"],
+  ["FAIRE LA FÊTE", "PARTY", "高频_红色核心"],
+  ["REGARDER LA TÉLÉ", "WATCH TV", "高频_红色核心"],
+  ["ARRIVER", "ARRIVE", "常用_蓝色进阶"],
+  ["COMMENCER", "BEGIN / START", "常用_蓝色进阶"],
+  ["APPORTER", "BRING SOMETHING", "常用_蓝色进阶"],
+  ["AMENER", "BRING SOMEONE", "常用_蓝色进阶"],
+  ["SURFER INTERNET", "BROWSE THE INTERNET", "常用_蓝色进阶"],
+  ["APPELER", "CALL, MAKE A CALL", "常用_蓝色进阶"],
+  ["CHANGER", "CHANGE", "常用_蓝色进阶"],
+  ["BAVARDER", "CHAT", "常用_蓝色进阶"],
+  ["FERMER", "CLOSE", "常用_蓝色进阶"],
+  ["REVENIR", "COME BACK", "常用_蓝色进阶"],
+  ["FAIRE LA CUISINE", "COOK", "常用_蓝色进阶"],
+  ["FAIRE LES COURSES", "DO GROCERIES", "常用_蓝色进阶"],
+  ["FAIRE DU BRICOLAGE", "DO DIY", "常用_蓝色进阶"],
+  ["FAIRE LE MÉNAGE", "DO HOUSEWORK", "常用_蓝色进阶"],
+  ["FAIRE DE LA PHOTOGRAPHIE", "DO PHOTOGRAPHY", "常用_蓝色进阶"],
+  ["FAIRE DU THÉÂTRE", "DO SOME ACTING", "常用_蓝色进阶"],
+  ["FAIRE DU JOGGING", "DO JOGGING", "常用_蓝色进阶"],
+  ["TÉLÉCHARGER", "DOWNLOAD", "常用_蓝色进阶"],
+  ["DESSINER", "DRAW", "常用_蓝色进阶"],
+  ["CONDUIRE", "DRIVE", "常用_蓝色进阶"],
+  ["PASSER", "DRIVE BY / DROP BY", "常用_蓝色进阶"],
+  ["PRENDRE L'AVION", "FLY", "常用_蓝色进阶"],
+  ["TERMINER", "FINISH", "常用_蓝色进阶"],
+  ["DONNER", "GIVE", "常用_蓝色进阶"],
+  ["DESCENDRE", "GO DOWN", "常用_蓝色进阶"],
+  ["FAIRE UNE PROMENADE", "GO FOR A WALK", "常用_蓝色进阶"],
+  ["ALLER AU LIT", "GO TO BED", "常用_蓝色进阶"],
+  ["FAIRE LE MARCHÉ", "GO TO WET MARKET", "常用_蓝色进阶"],
+  ["ÉCOUTER", "LISTEN", "常用_蓝色进阶"],
+  ["CHERCHER", "LOOK FOR", "常用_蓝色进阶"],
+  ["RENCONTRER / VOIR", "MEET", "常用_蓝色进阶"],
+  ["OUVRIR", "OPEN", "常用_蓝色进阶"],
+  ["COMMANDER", "ORDER", "常用_蓝色进阶"],
+  ["FAIRE LES BAGAGES", "PACK", "常用_蓝色进阶"],
+  ["PAYER", "PAY", "常用_蓝色进阶"],
+  ["PRENDRE / ALLER CHERCHER", "PICK UP SOMEONE", "常用_蓝色进阶"],
+  ["DIRE", "SAY", "常用_蓝色进阶"],
+  ["CHANTER", "SING", "常用_蓝色进阶"],
+  ["PARLER", "SPEAK / TALK", "常用_蓝色进阶"],
+  ["FAIRE DES ÉTUDES À", "STUDY AT", "常用_蓝色进阶"],
+  ["PRENDRE SOIN DE", "TAKE CARE", "常用_蓝色进阶"],
+  ["PRENDRE DES PHOTOS", "TAKE PICTURES", "常用_蓝色进阶"],
+  ["GOUTER, ESSAYER", "TASTE", "常用_蓝色进阶"],
+  ["RACONTER", "TELL", "常用_蓝色进阶"],
+  ["REMERCIER", "THANK", "常用_蓝色进阶"],
+  ["COMPRENDRE", "UNDERSTAND", "常用_蓝色进阶"],
+  ["METTRE À JOUR", "UPDATE", "常用_蓝色进阶"],
+  ["UTILISER", "USE", "常用_蓝色进阶"],
+  ["ATTENDRE", "WAIT", "常用_蓝色进阶"],
+  ["ÉCRIRE", "WRITE", "常用_蓝色进阶"],
+  ["AJOUTER", "ADD", "基础_黑色拓展"],
+  ["CONSEILLER", "ADVISE", "基础_黑色拓展"],
+  ["RÉPONDRE", "ANSWER", "基础_黑色拓展"],
+  ["RANGER", "ARRANGE", "基础_黑色拓展"],
+  ["ARRÊTER", "ARREST", "基础_黑色拓展"],
+  ["DEMANDER", "ASK", "基础_黑色拓展"],
+  ["ÉVITER", "AVOID", "基础_黑色拓展"],
+  ["MARCHANDER", "BARGAIN", "基础_黑色拓展"],
+  ["DEVENIR", "BECOME", "基础_黑色拓展"],
+  ["CROIRE", "BELIEVE", "基础_黑色拓展"],
+  ["EMPRUNTER", "BORROW", "基础_黑色拓展"],
+  ["RÉSERVER", "BOOK", "基础_黑色拓展"],
+  ["CASSER", "BREAK", "基础_黑色拓展"],
+  ["RAPPORTER", "BRING BACK SOMETHING", "基础_黑色拓展"],
+  ["RAMENER", "BRING BACK SOMEONE", "基础_黑色拓展"],
+  ["CONSTRUIRE", "BUILD", "基础_黑色拓展"],
+  ["BRULER", "BURN", "基础_黑色拓展"],
+  ["ANNULER", "CANCEL", "基础_黑色拓展"],
+  ["PORTER", "CARRY", "基础_黑色拓展"],
+  ["ATTRAPER", "CATCH", "基础_黑色拓展"],
+  ["CÉLÈBRER", "CELEBRATE", "基础_黑色拓展"],
+  ["CHOISIR", "CHOOSE", "基础_黑色拓展"],
+  ["NETTOYER", "CLEAN", "基础_黑色拓展"],
+  ["MONTER / ESCALADER", "CLIMB", "基础_黑色拓展"],
+  ["CONTINUER", "CONTINUE", "基础_黑色拓展"],
+  ["CONTROLER", "CONTROL", "基础_黑色拓展"],
+  ["CORRIGER", "CORRECT", "基础_黑色拓展"],
+  ["COUTER", "COST", "基础_黑色拓展"],
+  ["COMPTER", "COUNT", "基础_黑色拓展"],
+  ["CRÉER", "CREATE", "基础_黑色拓展"],
+  ["COUPER", "CUT", "基础_黑色拓展"],
+  ["GUÉRIR", "CURE", "基础_黑色拓展"],
+  ["PLEURER", "CRY", "基础_黑色拓展"],
+  ["DÉCIDER", "DECIDE", "基础_黑色拓展"],
+  ["DÉCRIRE", "DESCRIBE", "基础_黑色拓展"],
+  ["MOURIR", "DIE", "基础_黑色拓展"],
+  ["DÉTESTER", "DISLIKE", "基础_黑色拓展"],
+  ["DÉCOUVRIR", "DISCOVER", "基础_黑色拓展"],
+  ["PLONGER / FAIRE DE LA PLONGÉE", "DIVE", "基础_黑色拓展"],
+  ["FAIRE AU MIEUX", "DO THE BEST", "基础_黑色拓展"],
+  ["FAIRE LA VAISSELLE", "DO THE DISHES", "基础_黑色拓展"],
+  ["FAIRE LA LESSIVE", "DO THE LAUNDRY", "基础_黑色拓展"],
+  ["ENTRER", "ENTER", "基础_黑色拓展"],
+  ["EFFACER", "ERASE", "基础_黑色拓展"],
+  ["FAIRE L'EXPERIENCE DE", "EXPERIENCE", "基础_黑色拓展"],
+  ["EXPLIQUER", "EXPLAIN", "基础_黑色拓展"],
+  ["EXPLORE", "EXPLORE", "基础_黑色拓展"],
+  ["ÉCHOUER", "FAIL", "基础_黑色拓展"],
+  ["REMPLIR", "FILL OUT, FILL UP", "基础_黑色拓展"],
+  ["TROUVER", "FIND", "基础_黑色拓展"],
+  ["PÊCHER", "FISH", "基础_黑色拓展"],
+  ["RÉPARER", "FIX", "基础_黑色拓展"],
+  ["SUIVRE", "FOLLOW", "基础_黑色拓展"],
+  ["INTERDIRE", "FORBID", "基础_黑色拓展"],
+  ["OUBLIER", "FORGET", "基础_黑色拓展"],
+  ["PARDONNER", "FORGIVE", "基础_黑色拓展"],
+  ["OBTENIR", "GET", "基础_黑色拓展"],
+  ["RENDRE", "GIVE BACK, RETURN", "基础_黑色拓展"],
+  ["MONTER", "GO UP", "基础_黑色拓展"],
+  ["INVITER", "INVITE", "基础_黑色拓展"],
+  ["SAUTER", "JUMP", "基础_黑色拓展"],
+  ["EMBRASSER", "KISS", "基础_黑色拓展"],
+  ["FAIRE LA BISE", "KISS HELLO", "基础_黑色拓展"],
+  ["RIRE", "LAUGH", "基础_黑色拓展"],
+  ["PERDRE", "LOSE", "基础_黑色拓展"],
+  ["MAIGRIR", "LOSE WEIGHT", "基础_黑色拓展"],
+  ["FAIRE UNE RÉCLAMATION", "MAKE A COMPLAINT", "基础_黑色拓展"],
+  ["FAIRE UN CADEAU", "MAKE A GIFT", "基础_黑色拓展"],
+  ["FAIRE DEMI-TOUR", "MAKE A U-TURN", "基础_黑色拓展"],
+  ["FAIRE DES PROJETS", "MAKE PLANS", "基础_黑色拓展"],
+  ["GÉRER", "MANAGE", "基础_黑色拓展"],
+  ["MESURER", "MESURE", "基础_黑色拓展"],
+  ["APPRENDRE PAR CŒUR", "MEMORIZE", "基础_黑色拓展"],
+  ["MÉLANGER", "MIX", "基础_黑色拓展"],
+  ["RATER", "MISS", "基础_黑色拓展"],
+  ["EMMÉNAGER", "MOVE IN", "基础_黑色拓展"],
+  ["DÉMÉNAGER", "MOVE OUT", "基础_黑色拓展"],
+  ["POSSÉDER", "OWN", "基础_黑色拓展"],
+  ["PASSER", "PASS", "基础_黑色拓展"],
+  ["FAIRE ATTENTION", "PAY ATTENTION", "基础_黑色拓展"],
+  ["PRIER", "PRAY", "基础_黑色拓展"],
+  ["PROPOSER", "PROPOSE", "基础_黑色拓展"],
+  ["CONSEILLER", "RECOMMEND", "基础_黑色拓展"],
+  ["REFAIRE", "REDO", "基础_黑色拓展"],
+  ["LOUER", "RENT", "基础_黑色拓展"],
+  ["RECOMMENCER", "RESTART", "基础_黑色拓展"],
+  ["FAIRE DU VÉLO", "RIDE A BICYCLE", "基础_黑色拓展"],
+  ["FAIRE DES ÉCONOMIES", "SAVE MONEY", "基础_黑色拓展"],
+  ["VENDRE", "SELL", "基础_黑色拓展"],
+  ["ENVOYER", "SEND", "基础_黑色拓展"],
+  ["SERVIR", "SERVE", "基础_黑色拓展"],
+  ["MONTRER", "SHOW", "基础_黑色拓展"],
+  ["FAIRE LA GRASSE MATINÉE", "WAKE UP LATE", "基础_黑色拓展"],
+  ["SOURIRE", "SMILE", "基础_黑色拓展"],
+  ["PASSER DU TEMPS", "SPEND TIME", "基础_黑色拓展"],
+  ["FAIRE LA QUEUE", "STAND IN LINE", "基础_黑色拓展"],
+  ["REPRENDRE", "TAKE AGAIN", "基础_黑色拓展"],
+  ["FAIRE LA SIESTE", "TAKE A NAP", "基础_黑色拓展"],
+  ["PRENDRE UNE DOUCHE", "TAKE A SHOWER", "基础_黑色拓展"],
+  ["FAIRE UN VOYAGE", "TAKE A TRIP", "基础_黑色拓展"],
+  ["FAIRE UN TOUR", "TAKE A RIDE", "基础_黑色拓展"],
+  ["ENSEIGNER", "TEACH", "基础_黑色拓展"],
+  ["ESSAYER", "TRY", "基础_黑色拓展"],
+  ["TOURNER", "TURN", "基础_黑色拓展"],
+  ["MARCHER", "WALK", "基础_黑色拓展"],
+  ["LAVER", "WASH", "基础_黑色拓展"],
+  ["GAGNER", "WIN / EARN", "基础_黑色拓展"]
+];
+
+const LOCAL_STORAGE_KEY = "anki_french_verbs_data";
+
+let cards = [];
+let currentCard = null;
+let isAnswerRevealed = false;
+
+function initializeData() {
+  const savedData = localStorage.getItem(LOCAL_STORAGE_KEY);
+  if (savedData) {
+    cards = JSON.parse(savedData);
+  } else {
+    cards = rawData.map((item, index) => ({
+      id: index,
+      french: item[0],
+      english: item[1],
+      tag: item[2],
+      interval: 0,
+      repetitions: 0,
+      easeFactor: 2.5,
+      dueDate: Date.now(),
+      againCount: 0
+    }));
+    saveState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cards));
+}
+
+function speakFrench(text) {
+  if (!('speechSynthesis' in window)) return;
+  const cleanText = text.replace(/\//g, " ou ");
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+  utterance.lang = 'fr-FR';
+  utterance.rate = 0.9;
+  
+  const voices = window.speechSynthesis.getVoices();
+  const frVoice = voices.find(v => v.lang.startsWith('fr'));
+  if (frVoice) {
+    utterance.voice = frVoice;
+  }
+  
+  window.speechSynthesis.speak(utterance);
+}
+
+function calculateNextReview(card, quality) {
+  let { interval, repetitions, easeFactor, againCount = 0 } = card;
+
+  if (quality === 1) {
+    againCount += 1;
+  }
+
+  if (quality >= 3) {
+    if (repetitions === 0) {
+      interval = 1;
+    } else if (repetitions === 1) {
+      interval = 6;
+    } else {
+      interval = Math.round(interval * easeFactor);
+    }
+    repetitions++;
+  } else {
+    repetitions = 0;
+    interval = 1;
+  }
+
+  easeFactor = easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
+  if (easeFactor < 1.3) easeFactor = 1.3;
+
+  const dayInMs = 24 * 60 * 60 * 1000;
+  const nextDueDate = Date.now() + (quality === 1 ? 60 * 1000 : interval * dayInMs);
+
+  return {
+    ...card,
+    interval,
+    repetitions,
+    easeFactor,
+    againCount,
+    dueDate: nextDueDate
+  };
+}
+
+function getIntervalText(card, quality) {
+  if (quality === 1) return "< 1分钟";
+  const updated = calculateNextReview(card, quality);
+  return `${updated.interval}天`;
+}
+
+function getDueCards() {
+  const selectedTag = document.getElementById("tag-filter").value;
+  const now = Date.now();
+  return cards.filter(card => {
+    const matchTag = (selectedTag === "ALL" || card.tag === selectedTag);
+    return matchTag && card.dueDate <= now;
+  });
+}
+
+function updateStats() {
+  const selectedTag = document.getElementById("tag-filter").value;
+  const filteredCards = cards.filter(c => selectedTag === "ALL" || c.tag === selectedTag);
+  
+  const now = Date.now();
+  const due = filteredCards.filter(c => c.dueDate <= now).length;
+  const newCards = filteredCards.filter(c => c.repetitions === 0).length;
+  const mastered = filteredCards.filter(c => c.repetitions > 3).length;
+  const mistakes = filteredCards.filter(c => (c.againCount > 0 || c.repetitions === 0) && c.repetitions <= 3).length;
+
+  document.getElementById("due-count").innerText = due;
+  document.getElementById("new-count").innerText = newCards;
+  document.getElementById("mastered-count").innerText = mastered;
+  document.getElementById("notebook-count").innerText = mistakes;
+}
+
+function loadNextCard() {
+  isAnswerRevealed = false;
+  const dueCards = getDueCards();
+  
+  updateStats();
+
+  if (dueCards.length === 0) {
+    document.getElementById("card-area").classList.add("hidden");
+    document.getElementById("rating-controls").classList.add("hidden");
+    document.getElementById("empty-area").classList.remove("hidden");
+    currentCard = null;
+    return;
+  }
+
+  document.getElementById("card-area").classList.remove("hidden");
+  document.getElementById("empty-area").classList.add("hidden");
+  document.getElementById("rating-controls").classList.add("hidden");
+
+  currentCard = dueCards[Math.floor(Math.random() * dueCards.length)];
+
+  document.getElementById("card-french").innerText = currentCard.french;
+  document.getElementById("card-english").innerText = currentCard.english;
+  document.getElementById("card-english").classList.add("hidden");
+  
+  const tagBadge = document.getElementById("card-tag");
+  tagBadge.innerText = currentCard.tag;
+  tagBadge.className = `tag-badge bg-${currentCard.tag}`;
+  
+  document.getElementById("hint-text").innerText = "点击或按 [Space] 显示释义";
+
+  speakFrench(currentCard.french);
+}
+
+function revealAnswer() {
+  if (!currentCard || isAnswerRevealed) return;
+  isAnswerRevealed = true;
+
+  document.getElementById("card-english").classList.remove("hidden");
+  document.getElementById("hint-text").innerText = "选择评价 (1-4)";
+  document.getElementById("rating-controls").classList.remove("hidden");
+
+  document.getElementById("int-hard").innerText = getIntervalText(currentCard, 2);
+  document.getElementById("int-good").innerText = getIntervalText(currentCard, 3);
+  document.getElementById("int-easy").innerText = getIntervalText(currentCard, 4);
+}
+
+function handleRating(quality) {
+  if (!currentCard) return;
+
+  const updatedCard = calculateNextReview(currentCard, quality);
+  const index = cards.findIndex(c => c.id === currentCard.id);
+  if (index !== -1) {
+    cards[index] = updatedCard;
+    saveState();
+  }
+
+  loadNextCard();
+}
+
+function renderNotebook() {
+  const selectedTag = document.getElementById("tag-filter").value;
+  const container = document.getElementById("mistake-list-container");
+  container.innerHTML = "";
+
+  const mistakeCards = cards.filter(c => {
+    const matchTag = (selectedTag === "ALL" || c.tag === selectedTag);
+    const isUnmastered = (c.againCount > 0 || c.repetitions === 0) && c.repetitions <= 3;
+    return matchTag && isUnmastered;
+  });
+
+  if (mistakeCards.length === 0) {
+    container.innerHTML = '<li style="text-align:center; color:#64748b; padding:16px;">没有待巩固生词。</li>';
+    return;
+  }
+
+  mistakeCards.sort((a, b) => (b.againCount || 0) - (a.againCount || 0));
+
+  mistakeCards.forEach(item => {
+    const li = document.createElement("li");
+    li.className = "mistake-item";
+    li.innerHTML = `
+      <div class="mistake-info">
+        <span class="mistake-fr">${item.french}</span>
+        <span class="mistake-en">${item.english}</span>
+      </div>
+      <span class="mistake-badge">重来 ${item.againCount || 0} 次</span>
+    `;
+    container.appendChild(li);
+  });
+}
+
+document.getElementById("flashcard").addEventListener("click", (e) => {
+  if (e.target.id === "tts-btn") return;
+  if (!isAnswerRevealed) {
+    revealAnswer();
+  } else {
+    speakFrench(currentCard.french);
+  }
+});
+
+document.getElementById("tts-btn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  if (currentCard) {
+    speakFrench(currentCard.french);
+  }
+});
+
+document.querySelectorAll(".btn-rating").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const quality = parseInt(btn.getAttribute("data-quality"));
+    handleRating(quality);
+  });
+});
+
+document.getElementById("tag-filter").addEventListener("change", () => {
+  loadNextCard();
+});
+
+document.getElementById("reset-btn").addEventListener("click", () => {
+  if (confirm("确定要重置学习进度吗？")) {
+    localStorage.removeItem(LOCAL_STORAGE_KEY);
+    initializeData();
+    loadNextCard();
+  }
+});
+
+const modal = document.getElementById("notebook-modal");
+document.getElementById("open-notebook-btn").addEventListener("click", () => {
+  renderNotebook();
+  modal.classList.add("active");
+});
+
+const closeModal = () => modal.classList.remove("active");
+document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+document.getElementById("close-modal-footer-btn").addEventListener("click", closeModal);
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) closeModal();
+});
+
+document.addEventListener("keydown", (e) => {
+  if (modal.classList.contains("active")) return;
+
+  if (e.code === "Space") {
+    e.preventDefault();
+    if (!isAnswerRevealed) {
+      revealAnswer();
+    } else if (currentCard) {
+      speakFrench(currentCard.french);
+    }
+  } else if (isAnswerRevealed) {
+    if (e.key === "1") handleRating(1);
+    if (e.key === "2") handleRating(2);
+    if (e.key === "3") handleRating(3);
+    if (e.key === "4") handleRating(4);
+  }
+});
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.onvoiceschanged = () => {
+    window.speechSynthesis.getVoices();
+  };
+}
+
+initializeData();
+loadNextCard();
+</script>
+</body>
+</html>
